@@ -1,0 +1,51 @@
+{
+  "name": "fyneform",
+  "displayName": "Fyne Designer",
+  "description": "Grafischer Formular-Designer für Go-Apps mit Fyne, nach dem Vorbild von Windows Forms",
+  "version": "0.4.3",
+  "publisher": "fyneform",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Programming Languages", "Visualization"],
+  "keywords": ["go", "fyne", "gui", "designer", "winforms"],
+  "main": "./extension.js",
+  "activationEvents": ["workspaceContains:**/*.form.json"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "Der Designer erzeugt Go-Code im Projekt und startet die App." },
+    "virtualWorkspaces": { "supported": false, "description": "Der Designer braucht echte Dateien." }
+  },
+  "contributes": {
+    "customEditors": [
+      { "viewType": "fyneform.designer", "displayName": "Fyne Designer", "selector": [{ "filenamePattern": "*.form.json" }], "priority": "default" }
+    ],
+    "commands": [
+      { "command": "fyneform.new", "title": "Neues Fyne-Formular …", "shortTitle": "Fyne-Formular", "category": "Fyne" },
+      { "command": "fyneform.run", "title": "App speichern und starten", "category": "Fyne", "icon": "$(play)" },
+      { "command": "fyneform.code", "title": "Code zum Formular öffnen", "category": "Fyne", "icon": "$(go-to-file)" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "fyneform.run", "when": "activeCustomEditorId == 'fyneform.designer'", "group": "navigation@1" },
+        { "command": "fyneform.code", "when": "activeCustomEditorId == 'fyneform.designer'", "group": "navigation@2" }
+      ],
+      "explorer/context": [
+        { "command": "fyneform.new", "when": "explorerResourceIsFolder", "group": "navigation@9" }
+      ],
+      "file/newFile": [{ "command": "fyneform.new", "group": "file" }],
+      "commandPalette": [
+        { "command": "fyneform.run", "when": "activeCustomEditorId == 'fyneform.designer'" },
+        { "command": "fyneform.code", "when": "activeCustomEditorId == 'fyneform.designer'" }
+      ]
+    },
+    "configuration": {
+      "title": "Fyne Designer",
+      "properties": {
+        "fyneform.path": {
+          "type": "string", "default": "", "scope": "machine",
+          "markdownDescription": "Pfad zu einem eigenen Programm `fyneform`. Leer lassen, um das mitgelieferte zu nehmen."
+        }
+      }
+    }
+  }
+}

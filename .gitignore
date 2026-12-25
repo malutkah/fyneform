@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+
+# built programs and packages; goland/ has its own list
+/bin/
+/release/
+/vscode/bin/
+/vscode/dist/

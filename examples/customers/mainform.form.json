@@ -1,0 +1,239 @@
+{
+  "formatVersion": 1,
+  "name": "MainForm",
+  "package": "main",
+  "title": "Kundenverwaltung",
+  "size": {
+    "w": 640,
+    "h": 400
+  },
+  "events": {
+    "closing": "onClosing",
+    "load": "onLoad"
+  },
+  "root": {
+    "type": "Panel",
+    "name": "root",
+    "children": [
+      {
+        "type": "Entry",
+        "name": "searchEntry",
+        "bounds": [
+          16,
+          16,
+          220,
+          36
+        ],
+        "props": {
+          "placeHolder": "Suchen…"
+        },
+        "events": {
+          "Changed": "onSearchEntryChanged"
+        }
+      },
+      {
+        "type": "Label",
+        "name": "titleLabel",
+        "bounds": [
+          252,
+          16,
+          372,
+          36
+        ],
+        "props": {
+          "bold": true,
+          "text": "Café Lindenhof"
+        }
+      },
+      {
+        "type": "Label",
+        "name": "nameLabel",
+        "bounds": [
+          252,
+          60,
+          100,
+          36
+        ],
+        "props": {
+          "text": "Name"
+        }
+      },
+      {
+        "type": "Entry",
+        "name": "nameEntry",
+        "bounds": [
+          360,
+          60,
+          264,
+          36
+        ],
+        "anchor": [
+          "top",
+          "left",
+          "right"
+        ],
+        "props": {
+          "text": "Café Lindenhof"
+        }
+      },
+      {
+        "type": "Label",
+        "name": "groupLabel",
+        "bounds": [
+          252,
+          104,
+          100,
+          36
+        ],
+        "props": {
+          "text": "Gruppe"
+        }
+      },
+      {
+        "type": "Select",
+        "name": "groupSelect",
+        "bounds": [
+          360,
+          104,
+          264,
+          36
+        ],
+        "anchor": [
+          "top",
+          "left",
+          "right"
+        ],
+        "props": {
+          "options": [
+            "Gastronomie",
+            "Handwerk",
+            "Handel"
+          ],
+          "selected": "Gastronomie"
+        }
+      },
+      {
+        "type": "Check",
+        "name": "newsletterCheck",
+        "bounds": [
+          360,
+          148,
+          264,
+          36
+        ],
+        "props": {
+          "checked": true,
+          "text": "Newsletter abonniert"
+        }
+      },
+      {
+        "type": "Slider",
+        "name": "discountSlider",
+        "bounds": [
+          360,
+          192,
+          264,
+          36
+        ],
+        "anchor": [
+          "top",
+          "left",
+          "right"
+        ],
+        "props": {
+          "max": 30,
+          "value": 10
+        }
+      },
+      {
+        "type": "MultiLineEntry",
+        "name": "notesEntry",
+        "bounds": [
+          252,
+          236,
+          372,
+          96
+        ],
+        "anchor": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ],
+        "props": {
+          "placeHolder": "Notizen"
+        }
+      },
+      {
+        "type": "Button",
+        "name": "cancelButton",
+        "bounds": [
+          400,
+          348,
+          100,
+          36
+        ],
+        "anchor": [
+          "bottom",
+          "right"
+        ],
+        "props": {
+          "text": "Abbrechen"
+        },
+        "events": {
+          "Clicked": "onCancelButtonClicked"
+        }
+      },
+      {
+        "type": "Button",
+        "name": "saveButton",
+        "bounds": [
+          48,
+          312,
+          112,
+          36
+        ],
+        "anchor": [
+          "bottom",
+          "right"
+        ],
+        "props": {
+          "importance": "high",
+          "text": "Speichern"
+        },
+        "events": {
+          "Clicked": "onSaveButtonClicked"
+        }
+      },
+      {
+        "type": "Label",
+        "name": "label1",
+        "bounds": [
+          16,
+          72,
+          160,
+          48
+        ],
+        "props": {
+          "bold": true,
+          "text": "label1",
+          "textColor": "#0061FF",
+          "textSize": 26
+        }
+      },
+      {
+        "type": "Password",
+        "name": "password1",
+        "bounds": [
+          64,
+          160,
+          200,
+          36
+        ],
+        "events": {
+          "Changed": "onPassword1Changed"
+        }
+      }
+    ]
+  }
+}

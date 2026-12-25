@@ -1,0 +1,492 @@
+{
+  "formatVersion": 1,
+  "name": "ShowForm",
+  "package": "main",
+  "title": "Fyne Designer – alle Controls",
+  "size": {
+    "w": 760,
+    "h": 520
+  },
+  "events": {
+    "load": "onLoad"
+  },
+  "mainMenu": [
+    {
+      "name": "fileMenu",
+      "label": "Datei",
+      "items": [
+        {
+          "name": "newItem",
+          "label": "Neu",
+          "shortcut": "Mod+N",
+          "handler": "onNewItemClicked"
+        },
+        {
+          "name": "openItem",
+          "label": "Öffnen …",
+          "shortcut": "Mod+O",
+          "handler": "onOpenItemClicked"
+        },
+        {
+          "separator": true
+        },
+        {
+          "name": "recentItem",
+          "label": "Zuletzt geöffnet",
+          "items": [
+            {
+              "name": "recent1Item",
+              "label": "kunden.csv"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "viewMenu",
+      "label": "Ansicht",
+      "items": [
+        {
+          "name": "darkItem",
+          "label": "Dunkel",
+          "checked": true,
+          "handler": "onDarkItemClicked"
+        },
+        {
+          "name": "zoomItem",
+          "label": "Zoom",
+          "disabled": true
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "name": "listMenu",
+      "items": [
+        {
+          "name": "deleteItem",
+          "label": "Löschen",
+          "handler": "onDeleteItemClicked"
+        },
+        {
+          "name": "renameItem",
+          "label": "Umbenennen"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "type": "FileOpenDialog",
+      "name": "openDialog",
+      "props": {
+        "filter": [
+          ".csv",
+          ".txt"
+        ]
+      },
+      "events": {
+        "Selected": "onOpenDialogSelected"
+      }
+    },
+    {
+      "type": "ConfirmDialog",
+      "name": "deleteDialog",
+      "props": {
+        "message": "Eintrag wirklich löschen?",
+        "title": "Löschen?"
+      },
+      "events": {
+        "Answered": "onDeleteDialogAnswered"
+      }
+    }
+  ],
+  "root": {
+    "type": "Panel",
+    "name": "root",
+    "children": [
+      {
+        "type": "Tabs",
+        "name": "tabs",
+        "bounds": [
+          8,
+          8,
+          744,
+          504
+        ],
+        "anchor": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ],
+        "events": {
+          "Selected": "onTabsSelected"
+        },
+        "children": [
+          {
+            "type": "Page",
+            "name": "customersPage",
+            "bounds": [
+              0,
+              0,
+              744,
+              464
+            ],
+            "props": {
+              "icon": "account",
+              "title": "Kunden"
+            },
+            "children": [
+              {
+                "type": "Split",
+                "name": "split",
+                "bounds": [
+                  8,
+                  8,
+                  712,
+                  384
+                ],
+                "anchor": [
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ],
+                "props": {
+                  "offset": 0.35
+                },
+                "children": [
+                  {
+                    "type": "List",
+                    "name": "customerList",
+                    "contextMenu": "listMenu",
+                    "props": {
+                      "items": [
+                        "Café Lindenhof",
+                        "Bäckerei Krume",
+                        "Weinhaus Ost"
+                      ]
+                    },
+                    "events": {
+                      "Selected": "onCustomerListSelected"
+                    }
+                  },
+                  {
+                    "type": "Card",
+                    "name": "detailCard",
+                    "props": {
+                      "subtitle": "Stammdaten",
+                      "title": "Kunde"
+                    },
+                    "children": [
+                      {
+                        "type": "FormLayout",
+                        "name": "detailForm",
+                        "children": [
+                          {
+                            "type": "Label",
+                            "name": "nameLabel",
+                            "props": {
+                              "text": "Name"
+                            }
+                          },
+                          {
+                            "type": "Entry",
+                            "name": "nameEntry",
+                            "props": {
+                              "borderColor": "#1E7B4F",
+                              "cornerRadius": 10,
+                              "placeHolder": "Firma"
+                            }
+                          },
+                          {
+                            "type": "Label",
+                            "name": "cityLabel",
+                            "props": {
+                              "text": "Ort"
+                            }
+                          },
+                          {
+                            "type": "SelectEntry",
+                            "name": "citySelect",
+                            "props": {
+                              "options": [
+                                "Berlin",
+                                "Hamburg",
+                                "Köln"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "Label",
+                            "name": "noteLabel",
+                            "props": {
+                              "text": "Notiz"
+                            }
+                          },
+                          {
+                            "type": "MultiLineEntry",
+                            "name": "noteEntry"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "HBox",
+                "name": "buttonRow",
+                "bounds": [
+                  8,
+                  400,
+                  712,
+                  40
+                ],
+                "anchor": [
+                  "bottom",
+                  "left",
+                  "right"
+                ],
+                "children": [
+                  {
+                    "type": "Button",
+                    "name": "openButton",
+                    "props": {
+                      "icon": "folderOpen",
+                      "text": "Öffnen"
+                    },
+                    "events": {
+                      "Clicked": "onOpenButtonClicked"
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "name": "deleteButton",
+                    "props": {
+                      "disabled": true,
+                      "icon": "delete",
+                      "importance": "danger",
+                      "text": "Löschen"
+                    }
+                  },
+                  {
+                    "type": "Button",
+                    "name": "saveButton",
+                    "exported": true,
+                    "props": {
+                      "cornerRadius": 18,
+                      "importance": "high",
+                      "primaryColor": "#1E7B4F",
+                      "text": "Speichern"
+                    },
+                    "events": {
+                      "Clicked": "onSaveButtonClicked"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Page",
+            "name": "dataPage",
+            "bounds": [
+              0,
+              0,
+              744,
+              464
+            ],
+            "props": {
+              "icon": "list",
+              "title": "Daten"
+            },
+            "children": [
+              {
+                "type": "GridLayout",
+                "name": "dataGrid",
+                "bounds": [
+                  8,
+                  8,
+                  712,
+                  432
+                ],
+                "anchor": [
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ],
+                "props": {
+                  "columns": 2
+                },
+                "children": [
+                  {
+                    "type": "Table",
+                    "name": "orderTable",
+                    "props": {
+                      "items": [
+                        "1001; Kaffee; 12,50",
+                        "1002; Kuchen; 8,00"
+                      ],
+                      "showHeaderRow": true
+                    }
+                  },
+                  {
+                    "type": "Tree",
+                    "name": "fileTree",
+                    "props": {
+                      "items": [
+                        "Ordner",
+                        "  Datei 1",
+                        "  Datei 2",
+                        "Zweiter Ordner"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Page",
+            "name": "imagesPage",
+            "bounds": [
+              0,
+              0,
+              744,
+              464
+            ],
+            "props": {
+              "title": "Bilder"
+            },
+            "children": [
+              {
+                "type": "Border",
+                "name": "imageBorder",
+                "bounds": [
+                  8,
+                  8,
+                  712,
+                  432
+                ],
+                "anchor": [
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ],
+                "children": [
+                  {
+                    "type": "Label",
+                    "name": "imageTitle",
+                    "slot": "top",
+                    "props": {
+                      "bold": true,
+                      "text": "Logo und Kacheln",
+                      "textSize": 18
+                    }
+                  },
+                  {
+                    "type": "Image",
+                    "name": "logoImage",
+                    "slot": "left",
+                    "props": {
+                      "file": "assets/logo.svg",
+                      "minHeight": 120,
+                      "minWidth": 180
+                    }
+                  },
+                  {
+                    "type": "Scroll",
+                    "name": "tileScroll",
+                    "slot": "center",
+                    "children": [
+                      {
+                        "type": "Grid",
+                        "name": "tileGrid",
+                        "props": {
+                          "items": [
+                            "Kachel 1",
+                            "Kachel 2",
+                            "Kachel 3",
+                            "Kachel 4"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Panel",
+                    "name": "infoPanel",
+                    "bounds": [
+                      0,
+                      0,
+                      712,
+                      56
+                    ],
+                    "slot": "bottom",
+                    "props": {
+                      "backgroundColor": "#FFF4D6",
+                      "borderColor": "#E0B84A",
+                      "borderWidth": 1,
+                      "cornerRadius": 8
+                    },
+                    "children": [
+                      {
+                        "type": "Icon",
+                        "name": "infoIcon",
+                        "bounds": [
+                          12,
+                          12,
+                          32,
+                          32
+                        ],
+                        "props": {
+                          "icon": "info"
+                        }
+                      },
+                      {
+                        "type": "Label",
+                        "name": "infoLabel",
+                        "bounds": [
+                          52,
+                          10,
+                          400,
+                          36
+                        ],
+                        "props": {
+                          "text": "Panels haben Hintergrund, Rahmen und Radius."
+                        }
+                      },
+                      {
+                        "type": "Hyperlink",
+                        "name": "docsLink",
+                        "bounds": [
+                          540,
+                          10,
+                          160,
+                          36
+                        ],
+                        "anchor": [
+                          "top",
+                          "right"
+                        ],
+                        "props": {
+                          "text": "Fyne-Doku",
+                          "url": "https://docs.fyne.io"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

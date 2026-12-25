@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fyne Designer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="tabs">
+  <span class="tab" id="fileTab">…</span>
+</header>
+
+<div class="toolbar">
+  <label class="muted"><input type="checkbox" id="grid" checked> Raster 8 px</label>
+  <div class="seg zoom" role="group" aria-label="Zoom" title="Zoom. Auch mit ⌘ oder Strg und dem Mausrad">
+    <button id="zoomOut" aria-label="Verkleinern">−</button>
+    <input id="zoom" value="100 %" aria-label="Zoom in Prozent" inputmode="numeric" autocomplete="off">
+    <button id="zoomIn" aria-label="Vergrößern">+</button>
+    <button id="zoomFit" title="Das ganze Fenster zeigen">Einpassen</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme der App" title="Theme der ganzen App, wird mit dem Formular gespeichert">
+    <button data-theme="">System</button>
+    <button data-theme="light">Hell</button>
+    <button data-theme="dark">Dunkel</button>
+  </div>
+  <button class="ghost" id="undo" title="Rückgängig (⌘Z)">Rückgängig</button>
+  <button class="ghost" id="redo" title="Wiederholen (⇧⌘Z)">Wiederholen</button>
+  <span class="muted keys">⌘C ⌘V ⌘D kopieren, einfügen, duplizieren · Shift-Klick wählt mehrere</span>
+  <span class="grow"></span>
+  <button class="primary" id="save" title="Speichern und Code erzeugen (⌘S)">Speichern</button>
+</div>
+
+<main class="cols">
+  <aside class="left" id="leftPanel">
+    <h2>Toolbox</h2>
+    <div class="pad"><input class="in wide" id="search" placeholder="Controls suchen" aria-label="Controls suchen"></div>
+    <div id="toolbox" class="toolbox"></div>
+    <h2>Struktur</h2>
+    <div id="tree" role="tree" aria-label="Struktur"></div>
+  </aside>
+  <div class="split" data-side="left" role="separator" aria-orientation="vertical" aria-controls="leftPanel" aria-label="Breite der Toolbox" tabindex="0"></div>
+
+  <section class="center">
+    <div class="stage dots" id="stage" tabindex="-1">
+      <div class="win" id="win">
+        <div class="titlebar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span id="winTitle"></span></div>
+        <div class="menubar" id="menubar" hidden title="Hauptmenü bearbeiten"></div>
+        <div class="content" id="content">
+          <img id="shot" alt="Vorschau des Formulars" draggable="false">
+          <div id="ghost" hidden></div>
+          <div id="overlay"></div>
+          <div id="landing" hidden></div>
+          <div class="grip" id="grip" title="Fenstergröße ändern"></div>
+        </div>
+      </div>
+    </div>
+    <div class="comps" id="comps" hidden></div>
+    <div class="comps" id="unused" hidden></div>
+    <footer class="status"><span id="msg"></span><span class="grow"></span><span id="renderInfo" class="muted"></span></footer>
+  </section>
+
+  <div class="split" data-side="right" role="separator" aria-orientation="vertical" aria-controls="props" aria-label="Breite der Eigenschaften" tabindex="0"></div>
+  <aside class="right" id="props"></aside>
+</main>
+
+<div id="carry" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

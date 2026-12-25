@@ -1,0 +1,35 @@
+<idea-plugin>
+    <id>dev.fyneform.goland</id>
+    <name>Fyne Designer</name>
+    <vendor>fyneform</vendor>
+    <description><![CDATA[
+    Visual form designer for Go apps built with Fyne, in the style of the Windows Forms designer.
+    Open a <code>.form.json</code> file to place controls, set properties and wire events.
+    Saving writes the generated Go code; double-clicking a control jumps to its event handler.
+    Running the apps needs Go and a C compiler, as for every Fyne app.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileEditorProvider implementation="fyneform.DesignerEditorProvider"/>
+        <applicationConfigurable parentId="tools" instance="fyneform.SettingsConfigurable"
+                                 id="fyneform.settings" displayName="Fyne Designer"/>
+        <notificationGroup id="Fyne Designer" displayType="BALLOON"/>
+        <postStartupActivity implementation="fyneform.UpdateOnProjectOpen"/>
+        <updateSettingsProvider implementation="fyneform.LocalPluginRepository"/>
+    </extensions>
+
+    <applicationListeners>
+        <listener class="fyneform.UpdateOnActivation"
+                  topic="com.intellij.openapi.application.ApplicationActivationListener"/>
+    </applicationListeners>
+
+    <actions>
+        <action id="fyneform.NewForm" class="fyneform.NewFormAction" text="Fyne-Formular"
+                description="Legt ein neues Fyne-Formular mit Designer an" icon="AllIcons.FileTypes.UiForm">
+            <add-to-group group-id="NewGroup" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
