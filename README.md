@@ -16,6 +16,8 @@ The designer's own menus and labels are in German.
 
 Ready-made packages are under [Releases](../../releases/latest), together with the instructions. To build the apps, the computer needs Go and a C compiler, as for every Fyne app.
 
+**GoLand closes when you resize its window (Linux, Wayland):** this is a [known bug in GoLand's Java runtime](https://youtrack.jetbrains.com/issue/JBR-10755), seen with GoLand 2026.3.2, not in the plugin. Until an update fixes it, open **Help → Edit Custom VM Options…**, add the line `-Dsun.java2d.vulkan=false` and restart GoLand.
+
 ## How it works
 
 These files belong to a form `MainForm`:
