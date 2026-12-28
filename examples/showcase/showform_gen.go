@@ -21,7 +21,8 @@ var ffShowFormAsset1 []byte
 
 // ShowForm is the window designed in showform.form.json.
 type ShowForm struct {
-	Window fyne.Window
+	Window       fyne.Window
+	ffFormColors // SetColor and SetBgColor
 
 	openDialog        *dialog.FileDialog
 	deleteDialog      *dialog.ConfirmDialog
@@ -75,7 +76,8 @@ type ShowForm struct {
 
 // NewShowForm creates the window with all its controls. Call Window.Show to display it.
 func NewShowForm(a fyne.App) *ShowForm {
-	f := &ShowForm{Window: a.NewWindow("Fyne Designer – alle Controls")}
+	w := a.NewWindow("Fyne Designer – alle Controls")
+	f := &ShowForm{Window: w, ffFormColors: ffFormColors{w}}
 	f.build()
 	f.Window.SetPadded(false)
 	f.Window.SetContent(f.root)

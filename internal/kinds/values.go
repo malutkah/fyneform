@@ -3,7 +3,6 @@ package kinds
 import (
 	"fmt"
 	"go/token"
-	"image/color"
 	"io/fs"
 	"net/url"
 	"path"
@@ -71,7 +70,7 @@ func (p *Prop) Resolve(raw any) (val any, expr string, err error) {
 		return nil, "", fmt.Errorf("property %q: unknown value %q", p.Name, s)
 	case Color:
 		s, _ := raw.(string)
-		c, ok := parseHex(s)
+		c, ok := rt.ParseHex(s)
 		if !ok {
 			return nil, "", fmt.Errorf("property %q: expected a colour like #1E88E5, got %v", p.Name, raw)
 		}
@@ -106,21 +105,6 @@ func (p *Prop) Resolve(raw any) (val any, expr string, err error) {
 		return u, strconv.Quote(s), nil
 	}
 	return nil, "", fmt.Errorf("property %q: unknown type %s", p.Name, p.Type)
-}
-
-// parseHex reads #RRGGBB or #RRGGBBAA.
-func parseHex(s string) (color.NRGBA, bool) {
-	if (len(s) != 7 && len(s) != 9) || s[0] != '#' {
-		return color.NRGBA{}, false
-	}
-	v, err := strconv.ParseUint(s[1:], 16, 32)
-	if err != nil {
-		return color.NRGBA{}, false
-	}
-	if len(s) == 7 {
-		v = v<<8 | 0xff
-	}
-	return color.NRGBA{R: uint8(v >> 24), G: uint8(v >> 16), B: uint8(v >> 8), A: uint8(v)}, true
 }
 
 // Apply sets a resolved value on a widget via reflection, following dotted field paths,

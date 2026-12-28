@@ -40,6 +40,22 @@ func main() {
 
 Controls are fields of the form, for example `f.nameEntry.SetText("Anna")`.
 
+Colours can change while the app runs, on every control except separators:
+
+```go
+f.SetColor(f.nameLabel, "#1E88E5")       // text, #rrggbb
+f.SetBgColor(f.nameEntry, "#FFE0E080")   // background, #rrggbbaa for a see-through one
+f.SetColor(f.nameLabel, "")              // back to the colour from the designer
+```
+
+From a goroutine, wrap the calls in `fyne.Do`, as with everything in Fyne.
+
+A control with a colour of its own, from the designer or from the code, stands in a frame:
+
+- Hide it with `Hide()`. `Remove` of its container no longer finds it, and `Move` puts it in the wrong place.
+- Controls added later to a coloured container follow after the next `SetColor` or `SetBgColor` on that container.
+- Screen readers do not find it, nor anything in it. That is a limit of Fyne's theme overrides.
+
 ## Without a plugin
 
 ```bash

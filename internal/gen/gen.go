@@ -157,7 +157,7 @@ func Source(f *form.Form, formFile string) ([]byte, error) {
 		}
 		fmt.Fprintf(&b, "//go:embed %s\nvar %s []byte\n\n", p, w.assetVar(i))
 	}
-	fmt.Fprintf(&b, "// %s is the window designed in %s.\ntype %s struct {\n\tWindow fyne.Window\n\n", f.Name, formFile, f.Name)
+	fmt.Fprintf(&b, "// %s is the window designed in %s.\ntype %s struct {\n\tWindow fyne.Window\n\tffFormColors // SetColor and SetBgColor\n\n", f.Name, formFile, f.Name)
 	for _, fl := range w.fields {
 		b.WriteString("\t" + fl + "\n")
 	}
@@ -169,7 +169,7 @@ func Source(f *form.Form, formFile string) ([]byte, error) {
 	case "dark":
 		b.WriteString("\tffFixVariant(a, theme.VariantDark)\n")
 	}
-	fmt.Fprintf(&b, "\tf := &%s{Window: a.NewWindow(%q)}\n\tf.build()\n", f.Name, f.Title)
+	fmt.Fprintf(&b, "\tw := a.NewWindow(%q)\n\tf := &%s{Window: w, ffFormColors: ffFormColors{w}}\n\tf.build()\n", f.Title, f.Name)
 	fmt.Fprintf(&b, "\tf.Window.SetPadded(false)\n\tf.Window.SetContent(%s)\n\tf.Window.Resize(fyne.NewSize(%s, %s))\n\tffRestyle(f.Window.Content(), nil)\n", w.obj[f.Root], num(f.Size.W), num(f.Size.H))
 	if f.FixedSize {
 		b.WriteString("\tf.Window.SetFixedSize(true)\n")

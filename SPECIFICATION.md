@@ -222,6 +222,7 @@ Fyne has no style properties per widget like WinForms (`BackColor`, `FlatStyle` 
 | S6a | Theme of the app: System, Light or Dark. It is stored in the form (`theme`) and applies to the preview and the app; Fyne has only one theme per app, so with several forms the last one created with a fixed choice counts | M |
 | S7 | App theme editor: the same values globally for the whole app, separately for light and dark; generates `theme_gen.go` | S |
 | S8 | Overrides are inherited by children: set on a container, they apply to everything in it | M |
+| S9 | The code changes colours at run time: `f.SetColor(control, "#rrggbb")` for the text, `f.SetBgColor` for the background, also `#rrggbbaa`; `""` brings back the designed colour | S |
 
 Generated code (example):
 

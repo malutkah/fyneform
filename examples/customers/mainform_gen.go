@@ -10,7 +10,8 @@ import (
 
 // MainForm is the window designed in mainform.form.json.
 type MainForm struct {
-	Window fyne.Window
+	Window       fyne.Window
+	ffFormColors // SetColor and SetBgColor
 
 	root            *fyne.Container
 	searchEntry     *widget.Entry
@@ -30,7 +31,8 @@ type MainForm struct {
 
 // NewMainForm creates the window with all its controls. Call Window.Show to display it.
 func NewMainForm(a fyne.App) *MainForm {
-	f := &MainForm{Window: a.NewWindow("Kundenverwaltung")}
+	w := a.NewWindow("Kundenverwaltung")
+	f := &MainForm{Window: w, ffFormColors: ffFormColors{w}}
 	f.build()
 	f.Window.SetPadded(false)
 	f.Window.SetContent(f.root)

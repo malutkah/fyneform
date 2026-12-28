@@ -127,60 +127,307 @@ type ffStyleOverride struct {
 	// Frame draws Background, Border and Radius as a rectangle behind the control (labels, containers).
 	// Without it they change the control's own button or input colours and corners.
 	Frame bool
-	// Backdrop is the background this control stands on, if a container around it has one.
+	// Backdrop is the background this control stands on, if a container around it has one. ffRestyle keeps it
+	// up to date, but Fyne picks some colours only once, when it creates a widget.
 	Backdrop color.Color
-	card     bool // the control is a Card, which fills itself with the theme's background
+	card     bool        // the control is a Card, which fills itself with the theme's background
+	button   bool        // the control is a Button, whose importance picks the colour it is filled with
+	setText  color.Color // set by the app with SetColor; nil keeps TextColor
+	setBg    color.Color // set by the app with SetBgColor; nil keeps Background
+	around   color.Color // set by the app for a container around the control, which has no text colour itself
+}
+
+func (s *ffStyleOverride) text() color.Color {
+	if s.setText != nil {
+		return s.setText
+	}
+	if s.TextColor != nil {
+		return s.TextColor
+	}
+	return s.around
+}
+
+func (s *ffStyleOverride) background() color.Color {
+	if s.setBg != nil {
+		return s.setBg
+	}
+	return s.Background
+}
+
+// ffFramed is a control with a style, and the rectangle behind it. It hides together with the control.
+type ffFramed struct {
+	widget.BaseWidget
+	over  *container.ThemeOverride
+	style *ffStyleOverride
+	rect  *canvas.Rectangle
+	late  bool // put around the control by the running app, so layouts and the style around it do not know it
 }
 
 // ffNewStyleOverride wraps obj so it is drawn with s.
-func ffNewStyleOverride(obj fyne.CanvasObject, s *ffStyleOverride) fyne.CanvasObject {
-	if b, ok := obj.(*widget.Button); ok && b.Importance == widget.LowImportance {
-		s.Background = nil // Fyne does not draw it, so it must not decide the text colour
-	}
+func ffNewStyleOverride(obj fyne.CanvasObject, s *ffStyleOverride) *ffFramed {
 	_, s.card = obj.(*widget.Card)
-	out := fyne.CanvasObject(container.NewThemeOverride(obj, s))
-	if s.Frame && (s.Background != nil || s.Border != nil || s.BorderWidth > 0 || s.Radius > 0) {
-		r := canvas.NewRectangle(color.Transparent)
-		if s.Background != nil {
-			r.FillColor = s.Background
-		}
+	_, s.button = obj.(*widget.Button)
+	f := &ffFramed{over: container.NewThemeOverride(obj, s), style: s, rect: canvas.NewRectangle(color.Transparent)}
+	f.ExtendBaseWidget(f)
+	f.paint()
+	return f
+}
+
+func (f *ffFramed) CreateRenderer() fyne.WidgetRenderer {
+	return widget.NewSimpleRenderer(container.NewStack(f.rect, f.over))
+}
+
+func (f *ffFramed) Visible() bool { return !f.Hidden && f.over.Content.Visible() }
+
+// Show is called by tabs, which hide the pages that are not selected.
+func (f *ffFramed) Show() {
+	f.over.Content.Show()
+	f.BaseWidget.Show()
+}
+
+func (f *ffFramed) paint() {
+	s, r := f.style, f.rect
+	r.FillColor, r.StrokeColor, r.StrokeWidth, r.CornerRadius = color.Transparent, nil, 0, 0
+	b, ok := f.over.Content.(*widget.Button)
+	flat := ok && b.Importance == widget.LowImportance // Fyne does not fill these buttons
+	if bg := s.background(); bg != nil && (s.Frame || flat) {
+		r.FillColor, r.CornerRadius = bg, s.Size(theme.SizeNameInputRadius)
+	}
+	if s.Frame {
 		r.StrokeColor, r.StrokeWidth, r.CornerRadius = s.Border, s.BorderWidth, s.Radius
 		if r.StrokeColor != nil && r.StrokeWidth == 0 {
 			r.StrokeWidth = 1
 		}
-		out = container.NewStack(r, out)
+	}
+	r.Hidden = r.FillColor == color.Transparent && r.StrokeColor == nil && r.StrokeWidth == 0 && r.CornerRadius == 0 // even an empty one takes a pixel
+	r.Refresh()
+}
+
+// restyle draws the control, and everything in it, with its current style.
+func (f *ffFramed) restyle() {
+	f.paint()
+	f.over.Refresh()
+	ffRestyle(f.over.Content, f.style)
+}
+
+// ffNewLate wraps obj while the app runs.
+func ffNewLate(obj fyne.CanvasObject, s *ffStyleOverride) *ffFramed {
+	switch obj.(type) {
+	case *widget.Button, *widget.Entry, *widget.Select, *widget.SelectEntry: // these fill themselves
+	default:
+		s.Frame = true
+	}
+	f := ffNewStyleOverride(obj, s)
+	f.late = true
+	return f
+}
+
+// ffRestyle applies the styles in o again once everything has its size: Fyne creates tab titles only then,
+// and it never styles tab pages that are not shown. outer is the style around o, or nil.
+func ffRestyle(o fyne.CanvasObject, outer *ffStyleOverride) {
+	switch t := o.(type) {
+	case *ffFramed:
+		if outer == nil {
+			outer = &ffStyleOverride{}
+		}
+		s := t.style
+		s.Backdrop = outer.Backdrop
+		if bg := outer.background(); bg != nil {
+			if _, _, _, a := bg.RGBA(); a >= 0x8000 { // a mostly see-through one shows what is behind it
+				s.Backdrop = bg
+			}
+		}
+		s.around = outer.setText
+		if s.around == nil && outer.TextColor == nil {
+			s.around = outer.around
+		}
+		if t.late {
+			s.TextSize, s.TextColor, s.TextFont, s.Primary = outer.TextSize, outer.TextColor, outer.TextFont, outer.Primary
+			if outer.setText != nil {
+				s.TextColor = nil
+			}
+		}
+		t.restyle()
+		return
+	case *container.AppTabs:
+		added := false
+		for _, it := range t.Items {
+			if _, ok := it.Content.(*ffFramed); !ok && outer != nil {
+				it.Content, added = ffNewLate(it.Content, &ffStyleOverride{}), true // follows the style of the tabs
+			}
+		}
+		if added {
+			t.Refresh()
+		}
+	}
+	for _, c := range ffChildren(o) {
+		ffRestyle(*c, outer)
+	}
+}
+
+// ffChildren returns where o keeps the controls in it.
+func ffChildren(o fyne.CanvasObject) (out []*fyne.CanvasObject) {
+	switch t := o.(type) {
+	case *ffFramed:
+		return []*fyne.CanvasObject{&t.over.Content}
+	case *container.AppTabs:
+		for _, it := range t.Items {
+			out = append(out, &it.Content)
+		}
+	case *fyne.Container:
+		for i := range t.Objects {
+			out = append(out, &t.Objects[i])
+		}
+	case *widget.Card:
+		return []*fyne.CanvasObject{&t.Content}
+	case *container.Scroll:
+		return []*fyne.CanvasObject{&t.Content}
+	case *container.Split:
+		return []*fyne.CanvasObject{&t.Leading, &t.Trailing}
+	case *container.ThemeOverride: // only the app's own ones: ours are in a ffFramed
+		return []*fyne.CanvasObject{&t.Content}
+	case *ffContextMenu:
+		return ffChildren(t.Content)
 	}
 	return out
 }
 
-// ffRestyle applies the styles in o again once everything has its size: Fyne creates tab titles only then,
-// and it never styles tab pages that are not shown. th is the style around o, or nil.
-func ffRestyle(o fyne.CanvasObject, th fyne.Theme) {
-	switch t := o.(type) {
-	case *container.ThemeOverride:
-		t.Refresh()
-		ffRestyle(t.Content, t.Theme)
-	case *container.AppTabs:
-		for i, it := range t.Items {
-			if th != nil && i != t.SelectedIndex() {
-				container.NewThemeOverride(it.Content, th) // styles the page; the wrapper itself is not needed
-			}
-			ffRestyle(it.Content, th)
+// ffFormColors gives a form the methods to change colours while the app runs.
+type ffFormColors struct{ win fyne.Window }
+
+// SetColor changes the text colour of a control and of what is in it: "#rrggbb", or "#rrggbbaa" for a
+// see-through one. "" brings back the colour from the designer. The control then stands in a frame of its own:
+// hide it with Hide, because Remove of its container and Move of the control no longer work.
+func (f ffFormColors) SetColor(control fyne.CanvasObject, hex string) {
+	ffRecolor(f.win, control, hex, func(s *ffStyleOverride, c color.Color) { s.setText = c })
+}
+
+// SetBgColor changes the background of a control, with the same colours as SetColor.
+func (f ffFormColors) SetBgColor(control fyne.CanvasObject, hex string) {
+	ffRecolor(f.win, control, hex, func(s *ffStyleOverride, c color.Color) { s.setBg = c })
+}
+
+// ffRecolor lets set change the style of o. A control without a style gets one, and with it a ffFramed around it.
+func ffRecolor(w fyne.Window, o fyne.CanvasObject, hex string, set func(*ffStyleOverride, color.Color)) {
+	var c color.Color
+	if hex != "" {
+		rgba, ok := ffParseHex(hex)
+		if !ok {
+			fyne.LogError("not a colour like #1E88E5 or #1E88E580: "+strconv.Quote(hex), nil)
+			return
+		}
+		c = rgba
+	}
+	content := w.Content()
+	slot, parent, outer := ffFindControl(&content, nil, o, nil)
+	if slot == nil {
+		fyne.LogError("cannot change the colour of a control that is not in the window", nil)
+		return
+	}
+	if f, ok := parent.(*ffFramed); ok {
+		set(f.style, c)
+		f.restyle()
+		return
+	}
+
+	s := &ffStyleOverride{}
+	set(s, c)
+	pos, size := o.Position(), o.Size()
+	f := ffNewLate(o, s)
+	f.Move(pos)
+	f.Resize(size)
+	*slot = f
+	switch p := parent.(type) {
+	case nil:
+		focused := w.Canvas().Focused()
+		w.SetContent(f)
+		if focused != nil {
+			w.Canvas().Focus(focused)
 		}
 	case *fyne.Container:
-		for _, c := range t.Objects {
-			ffRestyle(c, th)
+		if _, ok := p.Layout.(*ffLateLayout); !ok && p.Layout != nil {
+			p.Layout = &ffLateLayout{p.Layout}
 		}
-	case *widget.Card:
-		ffRestyle(t.Content, th)
-	case *container.Scroll:
-		ffRestyle(t.Content, th)
-	case *container.Split:
-		ffRestyle(t.Leading, th)
-		ffRestyle(t.Trailing, th)
-	case *ffContextMenu:
-		ffRestyle(t.Content, th)
+		if p.Layout != nil {
+			p.Layout.Layout(p.Objects, p.Size())
+		}
+		canvas.Refresh(p) // p.Refresh would draw every control in it again, which is slow
+	default:
+		p.Refresh()
 	}
+	ffRestyle(f, outer)
+}
+
+// ffFindControl returns where o is kept, looking in slot and below, what keeps it there and the style around it.
+func ffFindControl(slot *fyne.CanvasObject, parent, o fyne.CanvasObject, outer *ffStyleOverride) (*fyne.CanvasObject, fyne.CanvasObject, *ffStyleOverride) {
+	if *slot == o {
+		return slot, parent, outer
+	}
+	if f, ok := (*slot).(*ffFramed); ok {
+		outer = f.style
+	}
+	for _, c := range ffChildren(*slot) {
+		if s, p, st := ffFindControl(c, *slot, o, outer); s != nil {
+			return s, p, st
+		}
+	}
+	return nil, nil, nil
+}
+
+// ffLateLayout is the layout of a container in which the app gave a control a style. It shows Inner the control
+// without the ffFramed around it, because layouts like Border know their controls one by one.
+type ffLateLayout struct{ Inner fyne.Layout }
+
+func (l *ffLateLayout) bare(objs []fyne.CanvasObject) []fyne.CanvasObject {
+	out := make([]fyne.CanvasObject, len(objs))
+	for i, o := range objs {
+		out[i] = o
+		if f, ok := o.(*ffFramed); ok && f.late {
+			out[i] = f.over.Content
+		}
+	}
+	return out
+}
+
+func (l *ffLateLayout) MinSize(objs []fyne.CanvasObject) fyne.Size {
+	for _, o := range objs {
+		if f, ok := o.(*ffFramed); ok && f.late {
+			f.MinSize() // Fyne forgets widgets hidden for a minute; this creates them again in the colours of f
+		}
+	}
+	return l.Inner.MinSize(l.bare(objs))
+}
+
+func (l *ffLateLayout) Layout(objs []fyne.CanvasObject, size fyne.Size) {
+	bare := l.bare(objs)
+	for i, o := range objs { // Inner may leave hidden controls where they are
+		if bare[i] != o {
+			bare[i].Move(o.Position())
+		}
+	}
+	l.Inner.Layout(bare, size)
+	for i, o := range objs {
+		if bare[i] != o {
+			o.Move(bare[i].Position())
+			o.Resize(bare[i].Size())
+			bare[i].Move(fyne.Position{})
+		}
+	}
+}
+
+// ffParseHex reads #RRGGBB or #RRGGBBAA.
+func ffParseHex(s string) (color.NRGBA, bool) {
+	if (len(s) != 7 && len(s) != 9) || s[0] != '#' {
+		return color.NRGBA{}, false
+	}
+	v, err := strconv.ParseUint(s[1:], 16, 32)
+	if err != nil {
+		return color.NRGBA{}, false
+	}
+	if len(s) == 7 {
+		v = v<<8 | 0xff
+	}
+	return color.NRGBA{R: uint8(v >> 24), G: uint8(v >> 16), B: uint8(v >> 8), A: uint8(v)}, true
 }
 
 func (s *ffStyleOverride) base() fyne.Theme { return fyne.CurrentApp().Settings().Theme() }
@@ -188,11 +435,11 @@ func (s *ffStyleOverride) base() fyne.Theme { return fyne.CurrentApp().Settings(
 // variant picks the light or dark theme colours by the background they are drawn on, so text on a
 // light background stays readable when the system is dark, and the other way round.
 func (s *ffStyleOverride) variant(v fyne.ThemeVariant) fyne.ThemeVariant {
-	if s.Background == nil && s.Backdrop == nil {
+	if s.background() == nil && s.Backdrop == nil {
 		return v
 	}
 	r, g, b, _ := s.base().Color(theme.ColorNameBackground, v).RGBA()
-	for _, c := range []color.Color{s.Backdrop, s.Background} { // see-through colours let the one behind shine through
+	for _, c := range []color.Color{s.Backdrop, s.background()} { // see-through colours let the one behind shine through
 		if c != nil {
 			cr, cg, cb, ca := c.RGBA()
 			r, g, b = cr+r*(0xffff-ca)/0xffff, cg+g*(0xffff-ca)/0xffff, cb+b*(0xffff-ca)/0xffff
@@ -212,20 +459,26 @@ func (s *ffStyleOverride) Color(n fyne.ThemeColorName, v fyne.ThemeVariant) colo
 	}); ok { // variant has asked it already; from here on the background decides
 		inner, fixed := f.FormTheme()
 		base = inner
-		if s.Background == nil && s.Backdrop == nil {
+		if s.background() == nil && s.Backdrop == nil {
 			v = fixed
 		}
 	}
-	switch {
-	case s.TextColor != nil && (n == theme.ColorNameForeground || n == theme.ColorNameHyperlink ||
+	switch text, bg := s.text(), s.background(); {
+	case text != nil && (n == theme.ColorNameForeground || n == theme.ColorNameHyperlink ||
 		n == theme.ColorNameForegroundOnPrimary || n == theme.ColorNameForegroundOnError ||
 		n == theme.ColorNameForegroundOnSuccess || n == theme.ColorNameForegroundOnWarning):
-		return s.TextColor
+		return text
+	case s.button && bg != nil && (n == theme.ColorNamePrimary || n == theme.ColorNameError ||
+		n == theme.ColorNameSuccess || n == theme.ColorNameWarning):
+		return bg
+	case s.button && bg != nil && (n == theme.ColorNameForegroundOnPrimary || n == theme.ColorNameForegroundOnError ||
+		n == theme.ColorNameForegroundOnSuccess || n == theme.ColorNameForegroundOnWarning):
+		return base.Color(theme.ColorNameForeground, v)
 	case s.Primary != nil && (n == theme.ColorNamePrimary || n == theme.ColorNameFocus):
 		return s.Primary
-	case !s.Frame && s.Background != nil && (n == theme.ColorNameButton || n == theme.ColorNameInputBackground):
-		return s.Background
-	case s.card && s.Background != nil && n == theme.ColorNameBackground:
+	case !s.Frame && bg != nil && (n == theme.ColorNameButton || n == theme.ColorNameInputBackground):
+		return bg
+	case s.card && bg != nil && n == theme.ColorNameBackground:
 		return color.Transparent // a Card would cover the rectangle behind it
 	case !s.Frame && s.Border != nil && n == theme.ColorNameInputBorder:
 		return s.Border
@@ -262,7 +515,7 @@ type ffContextMenu struct {
 }
 
 func ffNewContextMenu(content fyne.CanvasObject, menu *fyne.Menu) *ffContextMenu {
-	c := &ffContextMenu{Content: content, Menu: menu}
+	c := &ffContextMenu{Content: container.NewStack(content), Menu: menu} // the Stack lets ffRecolor replace the content
 	c.ExtendBaseWidget(c)
 	return c
 }
@@ -270,6 +523,9 @@ func ffNewContextMenu(content fyne.CanvasObject, menu *fyne.Menu) *ffContextMenu
 func (c *ffContextMenu) CreateRenderer() fyne.WidgetRenderer {
 	return widget.NewSimpleRenderer(c.Content)
 }
+
+// MinSize keeps the space of a hidden control.
+func (c *ffContextMenu) MinSize() fyne.Size { return c.Content.(*fyne.Container).Objects[0].MinSize() }
 
 func (c *ffContextMenu) TappedSecondary(e *fyne.PointEvent) {
 	widget.ShowPopUpMenuAtPosition(c.Menu, fyne.CurrentApp().Driver().CanvasForObject(c), e.AbsolutePosition)
