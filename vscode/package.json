@@ -1,7 +1,7 @@
 {
   "name": "fyneform",
   "displayName": "Fyne Designer",
-  "description": "Grafischer Formular-Designer für Go-Apps mit Fyne, nach dem Vorbild von Windows Forms",
+  "description": "Visual form designer for Go apps built with Fyne, modelled on Windows Forms",
   "version": "0.4.3",
   "publisher": "fyneform",
   "license": "UNLICENSED",

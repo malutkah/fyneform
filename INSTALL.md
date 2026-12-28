@@ -1,41 +1,41 @@
 # Fyne Designer
 
-Grafischer Formular-Designer für Go-Apps mit [Fyne](https://fyne.io), als Plugin für GoLand und VS Code.
+A visual form designer for Go apps built with [Fyne](https://fyne.io), as a plugin for GoLand and VS Code.
 
-## Das braucht der Rechner
+## What the computer needs
 
-- Go ab 1.24
-- einen C-Compiler, weil Fyne einen braucht
+- Go 1.24 or later
+- a C compiler, because Fyne needs one
   - macOS: `xcode-select --install`
-  - Windows: [MSYS2](https://www.msys2.org) mit `mingw-w64-ucrt-x86_64-gcc`, dessen Ordner `bin` im `PATH` stehen muss
-  - Linux: `gcc` und die [Pakete, die Fyne nennt](https://docs.fyne.io/started/)
+  - Windows: [MSYS2](https://www.msys2.org) with `mingw-w64-ucrt-x86_64-gcc`; its `bin` folder must be in the `PATH`
+  - Linux: `gcc` and the [packages Fyne lists](https://docs.fyne.io/started/)
 
-## GoLand (ab 2026.2)
+## GoLand (2026.2 or later)
 
-1. **Settings → Plugins → Zahnrad → Manage Plugin Repositories …** öffnen und diese Adresse eintragen:
+1. Open **Settings → Plugins → gear icon → Manage Plugin Repositories…** and add this address:
 
    ```
    {url}/latest/download/updatePlugins.xml
    ```
 
-2. Unter **Marketplace** nach „Fyne Designer“ suchen und **Install** klicken.
+2. Search for "Fyne Designer" under **Marketplace** and click **Install**.
 
-Neue Versionen bietet GoLand danach von selbst an.
+From then on, GoLand offers new versions by itself.
 
 ## VS Code
 
-macOS und Linux, im Terminal:
+macOS and Linux, in the terminal:
 
 ```bash
 curl -fL -o /tmp/fyneform.vsix {url}/latest/download/fyneform.vsix && code --install-extension /tmp/fyneform.vsix --force
 ```
 
-Windows, in der PowerShell:
+Windows, in PowerShell:
 
 ```powershell
 curl.exe -fL -o "$env:TEMP\fyneform.vsix" {url}/latest/download/fyneform.vsix; code --install-extension "$env:TEMP\fyneform.vsix" --force
 ```
 
-Danach VS Code neu laden. Für eine neue Version denselben Befehl noch einmal ausführen.
+Then reload VS Code. To get a new version, run the same command again.
 
-Kennt das Terminal auf dem Mac den Befehl `code` nicht: in VS Code ⇧⌘P drücken und **Shell Command: Install 'code' command in PATH** wählen.
+If the terminal on a Mac does not know the `code` command: press ⇧⌘P in VS Code and choose **Shell Command: Install 'code' command in PATH**.

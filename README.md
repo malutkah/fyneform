@@ -1,25 +1,25 @@
 # FyneForm
 
-Grafischer Formular-Designer für Go-Apps mit [Fyne](https://fyne.io), nach dem Vorbild von Windows Forms. Er läuft als Plugin in **GoLand** und **VS Code** und ohne Plugin im Browser.
+A visual form designer for Go apps built with [Fyne](https://fyne.io), modelled on Windows Forms. It runs as a plugin in **GoLand** and **VS Code**, and in the browser without a plugin.
 
-Controls auf das Formular ziehen, Eigenschaften und Events einstellen, speichern: Daraus entsteht normaler Go-Code. Die Vorschau zeichnet Fyne selbst, sie sieht also aus wie die fertige App.
+Drag controls onto the form, set properties and events, save: the result is plain Go code. The preview is drawn by Fyne itself, so it looks like the finished app.
 
-## Installieren
+## Install
 
-Fertige Pakete liegen unter [Releases](../../releases/latest), die Anleitung steht dort dabei. Zum Bauen der Apps braucht der Rechner Go und einen C-Compiler, wie bei jeder Fyne-App.
+Ready-made packages are under [Releases](../../releases/latest), together with the instructions. To build the apps, the computer needs Go and a C compiler, as for every Fyne app.
 
-## So funktioniert es
+## How it works
 
-Zu einem Formular `MainForm` gehören diese Dateien:
+These files belong to a form `MainForm`:
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| `mainform.form.json` | das Formular, wie es der Designer speichert |
-| `mainform_gen.go` | erzeugter Code, wird bei jedem Speichern neu geschrieben |
-| `mainform.go` | deine Event-Handler, der Designer ergänzt nur fehlende |
-| `fyneform_gen.go` | gemeinsamer Hilfscode, erzeugt |
+| `mainform.form.json` | the form, as the designer saves it |
+| `mainform_gen.go` | generated code, rewritten on every save |
+| `mainform.go` | your event handlers; the designer only adds missing ones |
+| `fyneform_gen.go` | shared helper code, generated |
 
-So startet die App:
+This starts the app:
 
 ```go
 func main() {
@@ -28,45 +28,47 @@ func main() {
 }
 ```
 
-Controls sind Felder des Formulars, zum Beispiel `f.nameEntry.SetText("Anna")`.
+Controls are fields of the form, for example `f.nameEntry.SetText("Anna")`.
 
-## Ohne Plugin
+## Without a plugin
 
 ```bash
 go install ./cmd/fyneform
-fyneform new MainForm meinprojekt                        # Formular, Code und main.go anlegen
-(cd meinprojekt && go mod init meinprojekt && go mod tidy)  # nur bei einem neuen Projekt
-fyneform design meinprojekt/mainform.form.json           # Designer im Browser öffnen
-fyneform generate meinprojekt                            # Code aller Formulare neu erzeugen
-fyneform render meinprojekt/mainform.form.json bild.png  # Formular als Bild
+fyneform new MainForm myproject                        # create the form, its code and main.go
+(cd myproject && go mod init myproject && go mod tidy)  # only for a new project
+fyneform design myproject/mainform.form.json           # open the designer in the browser
+fyneform generate myproject                            # regenerate the code of all forms
+fyneform render myproject/mainform.form.json form.png  # draw the form as an image
 ```
 
-## Entwickeln
+## Development
 
-| Ordner | Inhalt |
+| Folder | Content |
 |---|---|
-| `cmd/fyneform` | das Programm und die Designer-Oberfläche (`web/`) |
-| `internal` | Formularmodell, Controls, Code-Erzeugung, Vorschau, Hilfscode der Apps |
-| `goland` | Plugin für GoLand (Kotlin) |
-| `vscode` | Erweiterung für VS Code |
-| `examples` | zwei Beispiel-Apps |
+| `cmd/fyneform` | the program and the designer page (`web/`) |
+| `internal` | form model, controls, code generation, preview, helper code for the apps |
+| `goland` | plugin for GoLand (Kotlin) |
+| `vscode` | extension for VS Code |
+| `examples` | two sample apps |
+
+[SPECIFICATION.md](SPECIFICATION.md) describes what the designer should do and why it is built this way.
 
 ```bash
-go test ./...                                                 # Tests
-go run ./examples/showcase                                    # Beispiel starten
+go test ./...                                                 # tests
+go run ./examples/showcase                                    # run a sample app
 go run ./cmd/fyneform design examples/showcase/showform.form.json
 sh vscode/build.sh                                            # vscode/dist/fyneform-<version>.vsix
 ```
 
-Das GoLand-Plugin baut Gradle mit dem Java von GoLand:
+Gradle builds the GoLand plugin with the Java that comes with GoLand:
 
 ```bash
 cd goland
 export JAVA_HOME=/Applications/GoLand.app/Contents/jbr/Contents/Home
 gradle buildPlugin -Porg.gradle.java.installations.paths=$JAVA_HOME   # build/distributions/*.zip
-gradle publishLocal -Porg.gradle.java.installations.paths=$JAVA_HOME  # dem eigenen GoLand als Update anbieten
+gradle publishLocal -Porg.gradle.java.installations.paths=$JAVA_HOME  # offer it to your own GoLand as an update
 ```
 
-Beide Pakete enthalten das Programm für macOS, Windows und Linux. Gebaut werden sie auf einem Mac, weil das macOS-Programm cgo braucht.
+Both packages contain the program for macOS, Windows and Linux. They are built on a Mac, because the macOS program needs cgo.
 
-**Neue Version:** Nummer in `vscode/package.json` und `goland/build.gradle.kts` erhöhen, dann `./release.sh OWNER/REPO push`. Ohne `push` baut das Skript nur nach `release/`. `INSTALL.md` ist die Vorlage für die Anleitung auf der Release-Seite.
+**New version:** raise the number in `vscode/package.json` and `goland/build.gradle.kts`, then run `./release.sh OWNER/REPO push`. Without `push`, the script only builds into `release/`. `INSTALL.md` is the template for the instructions on the release page.

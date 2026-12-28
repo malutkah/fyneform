@@ -1,18 +1,20 @@
 # Fyne Designer
 
-Grafischer Formular-Designer für Go-Apps mit [Fyne](https://fyne.io), nach dem Vorbild von Windows Forms. Formulare liegen als `*.form.json` im Projekt; beim Speichern entsteht daraus normaler Go-Code.
+A visual form designer for Go apps built with [Fyne](https://fyne.io), modelled on Windows Forms. Forms are `*.form.json` files in your project; saving one turns it into plain Go code.
 
-**Voraussetzungen:** Go ab 1.24 und ein C-Compiler, weil Fyne einen braucht (macOS: Xcode Command Line Tools, Windows: MinGW-w64, Linux: gcc). Das Programm `fyneform` liegt der Erweiterung bei.
+**Requirements:** Go 1.24 or later and a C compiler, because Fyne needs one (macOS: Xcode Command Line Tools, Windows: MinGW-w64, Linux: gcc). The `fyneform` program comes with the extension.
 
-## So geht es
+The menus and the designer itself are in German.
 
-1. Rechtsklick auf einen Ordner im Explorer, dann **Neues Fyne-Formular …**. Oder über die Befehlspalette: **Fyne: Neues Fyne-Formular …**.
-2. Controls aus der Toolbox auf das Formular ziehen, rechts Eigenschaften und Events einstellen.
-3. Doppelklick auf ein Control öffnet seinen Event-Handler im Code.
-4. Oben rechts im Tab: ▷ speichert und startet die App, daneben öffnet ein Knopf den Code zum Formular.
+## How to use it
 
-Rückgängig, Speichern und automatisches Speichern sind die von VS Code. Eine `*.form.json` lässt sich mit **Reopen Editor With … → Text Editor** auch als Text bearbeiten.
+1. Right-click a folder in the Explorer and choose **Neues Fyne-Formular …** (new Fyne form). Or use the Command Palette: **Fyne: Neues Fyne-Formular …**.
+2. Drag controls from the toolbox onto the form, and set properties and events on the right.
+3. Double-click a control to open its event handler in the code.
+4. At the top right of the tab, ▷ saves and starts the app; the button next to it opens the code of the form.
 
-## Einstellung
+Undo, save and auto save are those of VS Code. You can also edit a `*.form.json` as text with **Reopen Editor With… → Text Editor**.
 
-`fyneform.path`: Pfad zu einem eigenen Programm `fyneform`. Leer lassen, um das mitgelieferte zu nehmen.
+## Setting
+
+`fyneform.path`: path to a `fyneform` program of your own. Leave it empty to use the one that comes with the extension.
