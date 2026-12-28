@@ -4,6 +4,14 @@ A visual form designer for Go apps built with [Fyne](https://fyne.io), modelled 
 
 Drag controls onto the form, set properties and events, save: the result is plain Go code. The preview is drawn by Fyne itself, so it looks like the finished app.
 
+![The designer in VS Code: toolbox on the left, the form in the middle, the properties of the selected button on the right](docs/designer.png)
+
+The same form as a running app (`examples/showcase`):
+
+<img src="docs/app.png" width="600" alt="The running sample app with tabs, a customer list, input fields and buttons">
+
+The designer's own menus and labels are in German.
+
 ## Install
 
 Ready-made packages are under [Releases](../../releases/latest), together with the instructions. To build the apps, the computer needs Go and a C compiler, as for every Fyne app.
